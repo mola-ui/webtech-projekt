@@ -1,13 +1,25 @@
 package de.htwberlin.webtech.backend;
 
+//import org.springframework.stereotype.Indexed;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+
+@Entity
 public class Instrument {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String symbol;
     private String name;
     private String type;
     private double price;
     private String source;
+
+    public Instrument() {
+    }
 
     public Instrument(Long id, String symbol, String name, String type, double price, String source) {
         this.id = id;
