@@ -1,28 +1,44 @@
 package de.htwberlin.webtech.backend;
 
-//import org.springframework.stereotype.Indexed;
+import java.time.Instant;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 @Entity
+@Table(name = "instruments")
 public class Instrument {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(nullable = false, length = 20)
     private String symbol;
+
+    @Column(nullable = false, length = 120)
     private String name;
+
+    @Column(nullable = false, length = 50)
     private String type;
-    private double price;
+
+    @Column(nullable = false)
+    private Double price;
+
+    @Column(length = 120)
     private String source;
+
+    @Column(name = "created_at", nullable = false, updatable = false,
+            columnDefinition = "TIMESTAMPTZ NOT NULL DEFAULT NOW()")
+    private Instant createdAt;
 
     public Instrument() {
     }
 
-    public Instrument(Long id, String symbol, String name, String type, double price, String source) {
-        this.id = id;
+    public Instrument(String symbol, String name, String type, Double price, String source) {
         this.symbol = symbol;
         this.name = name;
         this.type = type;
@@ -62,11 +78,11 @@ public class Instrument {
         this.type = type;
     }
 
-    public double getPrice() {
+    public Double getPrice() {
         return price;
     }
 
-    public void setPrice(double price) {
+    public void setPrice(Double price) {
         this.price = price;
     }
 
@@ -76,5 +92,13 @@ public class Instrument {
 
     public void setSource(String source) {
         this.source = source;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Instant createdAt) {
+        this.createdAt = createdAt;
     }
 }
