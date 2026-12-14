@@ -32,6 +32,9 @@ public class Instrument {
     @Column(length = 120)
     private String source;
 
+    @Column(nullable = false)
+    private boolean watchlist = false;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -44,6 +47,23 @@ public class Instrument {
         this.type = type;
         this.price = price;
         this.source = source;
+        this.watchlist = false;
+    }
+
+    public Instrument(
+            String symbol,
+            String name,
+            String type,
+            Double price,
+            String source,
+            boolean watchlist
+    ) {
+        this.symbol = symbol;
+        this.name = name;
+        this.type = type;
+        this.price = price;
+        this.source = source;
+        this.watchlist = watchlist;
     }
 
     @PrePersist
@@ -53,24 +73,67 @@ public class Instrument {
         }
     }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public Long getId() {
+        return id;
+    }
 
-    public String getSymbol() { return symbol; }
-    public void setSymbol(String symbol) { this.symbol = symbol; }
+    public void setId(Long id) {
+        this.id = id;
+    }
 
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
+    public String getSymbol() {
+        return symbol;
+    }
 
-    public String getType() { return type; }
-    public void setType(String type) { this.type = type; }
+    public void setSymbol(String symbol) {
+        this.symbol = symbol;
+    }
 
-    public Double getPrice() { return price; }
-    public void setPrice(Double price) { this.price = price; }
+    public String getName() {
+        return name;
+    }
 
-    public String getSource() { return source; }
-    public void setSource(String source) { this.source = source; }
+    public void setName(String name) {
+        this.name = name;
+    }
 
-    public Instant getCreatedAt() { return createdAt; }
-    public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public Double getPrice() {
+        return price;
+    }
+
+    public void setPrice(Double price) {
+        this.price = price;
+    }
+
+    public String getSource() {
+        return source;
+    }
+
+    public void setSource(String source) {
+        this.source = source;
+    }
+
+    public boolean isWatchlist() {
+        return watchlist;
+    }
+
+    public void setWatchlist(boolean watchlist) {
+        this.watchlist = watchlist;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Instant createdAt) {
+        this.createdAt = createdAt;
+    }
 }
