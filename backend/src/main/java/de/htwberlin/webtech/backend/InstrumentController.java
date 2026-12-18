@@ -31,21 +31,19 @@ public class InstrumentController {
         this.repository = repository;
     }
 
-    @GetMapping
-    public List<Instrument> getInstruments(
-            @RequestParam(required = false) String type,
-            @RequestParam(required = false) String q,
-            @RequestParam(required = false, defaultValue = "false") boolean watchlistOnly
-    ) {
-        List<Instrument> stored = repository.findAll();
-        List<Instrument> sourceList = !stored.isEmpty() ? stored : buildFallbackInstruments();
+  @GetMapping
+public List<Instrument> getInstruments(
+        @RequestParam(required = false) String type,
+        @RequestParam(required = false) String q,
+        @RequestParam(required = false, defaultValue = "false") boolean watchlistOnly
+) {
+    return repository.findAll().stream()
+            .filter(item -> matchesType(item, type))
+            .filter(item -> matchesQuery(item, q))
+            .filter(item -> !watchlistOnly || item.isWatchlist())
+            .toList();
+}
 
-        return sourceList.stream()
-                .filter(item -> matchesType(item, type))
-                .filter(item -> matchesQuery(item, q))
-                .filter(item -> !watchlistOnly || item.isWatchlist())
-                .toList();
-    }
 
     @PostMapping
     public ResponseEntity<Instrument> createInstrument(@RequestBody Instrument request) {
@@ -158,4 +156,64 @@ public class InstrumentController {
         fallback.add(new Instrument("EURUSD", "Euro / US Dollar", "Pair", 1.08, "ECB", false));
         return fallback;
     }
+
+    @GetMapping("/{id}")
+public Instrument getInstrumentById(@PathVariable Long id) {
+    return findOrThrow(id);
+}
+
+@PatchMapping("/{id}")
+public Instrument patchInstrument(@PathVariable Long id, @RequestBody Instrument request) {
+    Instrument existing = findOrThrow(id);
+
+    if (request == null) {
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Request body darf nicht leer sein");
+    }
+
+    if (request.getSymbol() != null) {
+        if (request.getSymbol().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "symbol darf nicht leer sein");
+        }
+        existing.setSymbol(request.getSymbol().trim().toUpperCase(Locale.ROOT));
+    }
+
+    if (request.getName() != null) {
+        if (request.getName().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "name darf nicht leer sein");
+        }
+        existing.setName(request.getName().trim());
+    }
+
+    if (request.getType() != null) {
+        if (request.getType().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "type darf nicht leer sein");
+        }
+        existing.setType(request.getType().trim());
+    }
+
+    if (request.getPrice() != null) {
+        if (Double.isNaN(request.getPrice())
+                || Double.isInfinite(request.getPrice())
+                || request.getPrice() <= 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "price muss groesser als 0 sein"
+            );
+        }
+        existing.setPrice(request.getPrice());
+    }
+
+    if (request.getSource() != null) {
+        existing.setSource(normalizeSource(request.getSource()));
+    }
+
+    return repository.save(existing);
+}
+
+private Instrument findOrThrow(Long id) {
+    return repository.findById(id)
+            .orElseThrow(() -> new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Instrument mit ID " + id + " nicht gefunden"
+            ));
+}
+
 }
